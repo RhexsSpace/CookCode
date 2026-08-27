@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CookCode - Nasi Goreng</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:Arial, sans-serif;
+    background:
+        radial-gradient(circle at top left,#183b56 0%,transparent 35%),
+        radial-gradient(circle at bottom right,#29335c 0%,transparent 35%),
+        #08111f;
+    color:#eef6ff;
+    display:flex;
+    justify-content:center;
+    padding:25px 15px;
+}
+
+/* MAIN */
+
+.game{
+    width:100%;
+    max-width:850px;
+}
+
+/* HEADER */
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.logo{
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:1px;
+}
+
+.logo span{
+    color:#49e6c1;
+}
+
+.scoreBox{
+    background:#101d30;
+    border:1px solid #263b55;
+    padding:10px 16px;
+    border-radius:14px;
+    font-weight:bold;
+}
+
+#score{
+    color:#ffd166;
+}
+
+/* PROGRESS */
+
+.progress{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin-bottom:25px;
+}
+
+.progressItem{
+    height:7px;
+    border-radius:10px;
+    background:#1c2a3c;
+    transition:.4s;
+}
+
+.progressItem.active{
+    background:#49e6c1;
+    box-shadow:0 0 12px #49e6c1;
+}
+
+.progressItem.done{
+    background:#ffd166;
+}
+
+/* CARD */
+
+.card{
+    background:rgba(13,25,42,.94);
+    border:1px solid #263b55;
+    border-radius:26px;
+    padding:35px;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+    min-height:480px;
+}
+
+.pillar{
+    display:none;
+    animation:appear .4s ease;
+}
+
+.pillar.active{
+    display:block;
+}
+
+@keyframes appear{
+    from{
+        opacity:0;
+        transform:translateY(12px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* TITLE */
+
+.number{
+    color:#49e6c1;
+    font-size:14px;
+    font-weight:bold;
+    letter-spacing:2px;
+    text-transform:uppercase;
+}
+
+h1{
+    font-size:36px;
+    margin:8px 0 12px;
+}
+
+.description{
+    color:#9fb2c8;
+    line-height:1.6;
+    margin-bottom:28px;
+}
+
+/* QUESTION */
+
+.question{
+    background:#101f33;
+    border-left:4px solid #ffd166;
+    padding:18px;
+    border-radius:12px;
+    font-size:18px;
+    font-weight:bold;
+    margin-bottom:18px;
+}
+
+/* OPTIONS */
+
+.option{
+    background:#0c1929;
+    border:1px solid #29415d;
+    padding:17px;
+    margin:10px 0;
+    border-radius:14px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.option:hover{
+    border-color:#49e6c1;
+    transform:translateX(4px);
+}
+
+.option.selected{
+    background:#123c3a;
+    border-color:#49e6c1;
+}
+
+/* BUTTON */
+
+button{
+    border:0;
+    background:#49e6c1;
+    color:#06151b;
+    font-weight:900;
+    padding:14px 24px;
+    border-radius:13px;
+    cursor:pointer;
+    margin-top:18px;
+    font-size:15px;
+    transition:.2s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 7px 20px rgba(73,230,193,.25);
+}
+
+/* RESULT */
+
+.hasil{
+    min-height:25px;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+/* ALGORITHM */
+
+.recipeInfo{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    background:#101f33;
+    padding:15px;
+    border-radius:14px;
+    margin-bottom:20px;
+}
+
+.pan{
+    font-size:40px;
+}
+
+.recipeInfo small{
+    color:#91a5bb;
+}
+
+.step{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    background:#0c1929;
+    border:1px solid #29415d;
+    padding:14px;
+    margin:9px 0;
+    border-radius:13px;
+    cursor:grab;
+    transition:.2s;
+}
+
+.step:hover{
+    border-color:#ffd166;
+    transform:scale(1.01);
+}
+
+.stepNumber{
+    min-width:32px;
+    height:32px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:9px;
+    background:#ffd166;
+    color:#111;
+    font-weight:bold;
+}
+
+/* FINISH */
+
+.finish{
+    text-align:center;
+    padding-top:45px;
+}
+
+.finishIcon{
+    font-size:70px;
+    margin-bottom:10px;
+}
+
+.finalScore{
+    font-size:45px;
+    color:#ffd166;
+    font-weight:900;
+    margin:20px 0;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+    .card{
+        padding:24px 18px;
+        border-radius:20px;
+    }
+
+    h1{
+        font-size:28px;
+    }
+
+    .header{
+        margin-bottom:18px;
+    }
+
+    .logo{
+        font-size:20px;
+    }
+
+    .scoreBox{
+        font-size:13px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <div class="header">
+
+        <div class="logo">
+            COOK<span>CODE</span>
+        </div>
+
+        <div class="scoreBox">
+            SCORE: <span id="score">0</span>
+        </div>
+
+    </div>
+
+
+    <div class="progress">
+
+        <div class="progressItem active" id="bar1"></div>
+        <div class="progressItem" id="bar2"></div>
+        <div class="progressItem" id="bar3"></div>
+        <div class="progressItem" id="bar4"></div>
+
+    </div>
+
+
+    <div class="card">
+
+
+        <!-- DEKOMPOSISI -->
+
+        <div class="pillar active" id="pilar1">
+
+            <div class="number">Stage 01 • Computational Thinking</div>
+
+            <h1>Dekomposisi</h1>
+
+            <p class="description">
+                Sebelum memasak, kita pecah pekerjaan besar
+                menjadi beberapa bagian kecil.
+            </p>
+
+            <div class="question">
+                Apa contoh dekomposisi dalam membuat nasi goreng?
+            </div>
+
+            <div class="option" onclick="pilih(this,true)">
+                Memecah proses memasak menjadi beberapa langkah kecil
+            </div>
+
+            <div class="option" onclick="pilih(this,false)">
+                Langsung memasak semuanya sekaligus
+            </div>
+
+            <div class="option" onclick="pilih(this,false)">
+                Hanya memikirkan bentuk piring
+            </div>
+
+            <button onclick="lanjut(1)">
+                Lanjut →
+            </button>
+
+            <div class="hasil" id="hasil1"></div>
+
+        </div>
+
+
+        <!-- POLA -->
+
+        <div class="pillar" id="pilar2">
+
+            <div class="number">Stage 02 • Computational Thinking</div>
+
+            <h1>Pengenalan Pola</h1>
+
+            <p class="description">
+                Cari pola yang sering muncul dalam proses memasak.
+            </p>
+
+            <div class="question">
+                Pola urutan memasak yang paling masuk akal adalah...
+            </div>
+
+            <div class="option" onclick="pilih(this,false)">
+                Makan → memasak → menyiapkan bahan
+            </div>
+
+            <div class="option" onclick="pilih(this,true)">
+                Menyiapkan bahan → memasak → menyajikan
+            </div>
+
+            <div class="option" onclick="pilih(this,false)">
+                Menyajikan → membeli bahan → memasak
+            </div>
+
+            <button onclick="lanjut(2)">
+                Lanjut →
+            </button>
+
+            <div class="hasil" id="hasil2"></div>
+
+        </div>
+
+
+        <!-- ABSTRAKSI -->
+
+        <div class="pillar" id="pilar3">
+
+            <div class="number">Stage 03 • Computational Thinking</div>
+
+            <h1>Abstraksi</h1>
+
+            <p class="description">
+                Fokus hanya pada informasi yang penting
+                untuk menyelesaikan masalah.
+            </p>
+
+            <div class="question">
+                Informasi mana yang paling penting?
+            </div>
+
+            <div class="option" onclick="pilih(this,true)">
+                Langkah utama membuat nasi goreng
+            </div>
+
+            <div class="option" onclick="pilih(this,false)">
+                Warna meja dapur
+            </div>
+
+            <div class="option" onclick="pilih(this,false)">
+                Merek wajan
+            </div>
+
+            <button onclick="lanjut(3)">
+                Lanjut →
+            </button>
+
+            <div class="hasil" id="hasil3"></div>
+
+        </div>
+
+
+        <!-- ALGORITMA -->
+
+        <div class="pillar" id="pilar4">
+
+            <div class="number">Stage 04 • Computational Thinking</div>
+
+            <h1>Algoritma</h1>
+
+            <p class="description">
+                Sekarang susun langkah memasak nasi goreng
+                dari awal sampai selesai.
+            </p>
+
+            <div class="recipeInfo">
+                <div class="pan">🍳</div>
+                <div>
+                    <b>MISSION: NASI GORENG</b><br>
+                    <small>Drag kartu untuk mengatur urutan.</small>
+                </div>
+            </div>
+
+            <div id="steps"></div>
+
+            <button onclick="cekAlgoritma()">
+                CHECK RECIPE
+            </button>
+
+            <div class="hasil" id="hasil4"></div>
+
+        </div>
+
+
+        <!-- SELESAI -->
+
+        <div class="pillar" id="selesai">
+
+            <div class="finish">
+
+                <div class="finishIcon">🍳</div>
+
+                <div class="number">
+                    MISSION COMPLETE
+                </div>
+
+                <h1>Chef Komputasional!</h1>
+
+                <p class="description">
+                    Kamu berhasil menyelesaikan semua
+                    tahap berpikir komputasional.
+                </p>
+
+                <div class="finalScore" id="skorAkhir">
+                    100
+                </div>
+
+                <p>
+                    Dekomposisi ✓ &nbsp;
+                    Pola ✓ &nbsp;
+                    Abstraksi ✓ &nbsp;
+                    Algoritma ✓
+                </p>
+
+                <button onclick="location.reload()">
+                    PLAY AGAIN
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let skor = 0;
+
+let sudahBenar = [false,false,false];
+
+
+function pilih(element, benar){
+
+    const semua =
+        element.parentElement.querySelectorAll(".option");
+
+    semua.forEach(item=>{
+        item.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+    element.parentElement.dataset.benar = benar;
+}
+
+
+function updateProgress(tahap){
+
+    for(let i=1;i<=4;i++){
+
+        const bar =
+            document.getElementById("bar"+i);
+
+        bar.classList.remove("active");
+
+        if(i < tahap){
+            bar.classList.add("done");
+        }
+
+        if(i === tahap){
+            bar.classList.add("active");
+        }
+    }
+}
+
+
+function lanjut(tahap){
+
+    const current =
+        document.getElementById("pilar"+tahap);
+
+    const hasil =
+        document.getElementById("hasil"+tahap);
+
+
+    if(current.dataset.benar !== "true"){
+
+        hasil.textContent =
+            "✕ Jawaban belum tepat. Coba lagi.";
+
+        hasil.style.color = "#ff6b6b";
+
+        return;
+    }
+
+
+    if(!sudahBenar[tahap-1]){
+
+        skor += 25;
+
+        sudahBenar[tahap-1] = true;
+
+        document.getElementById("score").textContent =
+            skor;
+    }
+
+
+    hasil.textContent = "✓ Correct!";
+
+    hasil.style.color = "#49e6c1";
+
+
+    setTimeout(()=>{
+
+        current.classList.remove("active");
+
+        document
+            .getElementById("pilar"+(tahap+1))
+            .classList.add("active");
+
+        updateProgress(tahap+1);
+
+    },500);
+
+}
+
+
+/* ALGORITHM */
+
+const jawabanBenar = [
+
+    "Panaskan minyak",
+    "Masukkan telur",
+    "Masukkan bumbu",
+    "Masukkan nasi",
+    "Aduk hingga matang",
+    "Sajikan nasi goreng"
+
+];
+
+
+let langkah = [
+
+    "Masukkan nasi",
+    "Sajikan nasi goreng",
+    "Masukkan bumbu",
+    "Panaskan minyak",
+    "Aduk hingga matang",
+    "Masukkan telur"
+
+];
+
+
+const container =
+    document.getElementById("steps");
+
+
+function tampilkanLangkah(){
+
+    container.innerHTML = "";
+
+
+    langkah.forEach((item,index)=>{
+
+        const div =
+            document.createElement("div");
+
+        div.className = "step";
+
+        div.draggable = true;
+
+
+        const nomor =
+            document.createElement("div");
+
+        nomor.className = "stepNumber";
+
+        nomor.textContent =
+            index+1;
+
+
+        const text =
+            document.createElement("div");
+
+        text.textContent =
+            item;
+
+
+        div.appendChild(nomor);
+        div.appendChild(text);
+
+
+        div.addEventListener("dragstart",e=>{
+
+            e.dataTransfer.setData(
+                "text/plain",
+                index
+            );
+
+        });
+
+
+        div.addEventListener("dragover",e=>{
+
+            e.preventDefault();
+
+        });
+
+
+        div.addEventListener("drop",e=>{
+
+            e.preventDefault();
+
+            const dari =
+                e.dataTransfer.getData("text/plain");
+
+            const ke = index;
+
+
+            const temp =
+                langkah[dari];
+
+            langkah[dari] =
+                langkah[ke];
+
+            langkah[ke] =
+                temp;
+
+
+            tampilkanLangkah();
+
+        });
+
+
+        container.appendChild(div);
+
+    });
+
+}
+
+
+function cekAlgoritma(){
+
+    let benar = true;
+
+
+    for(let i=0;i<jawabanBenar.length;i++){
+
+        if(langkah[i] !== jawabanBenar[i]){
+
+            benar = false;
+
+            break;
+        }
+
+    }
+
+
+    const hasil =
+        document.getElementById("hasil4");
+
+
+    if(benar){
+
+        hasil.textContent =
+            "✓ RECIPE PERFECT!";
+
+        hasil.style.color =
+            "#49e6c1";
+
+
+        if(!sudahBenar[3]){
+
+            skor += 25;
+
+            sudahBenar[3] = true;
+
+            document.getElementById("score").textContent =
+                skor;
+        }
+
+
+        setTimeout(()=>{
+
+            document
+                .getElementById("pilar4")
+                .classList.remove("active");
+
+            document
+                .getElementById("selesai")
+                .classList.add("active");
+
+
+            document.getElementById("skorAkhir")
+                .textContent = skor;
+
+
+            updateProgress(5);
+
+        },700);
+
+    }else{
+
+        hasil.textContent =
+            "✕ Urutannya masih salah. Coba susun lagi!";
+
+        hasil.style.color =
+            "#ff6b6b";
+
+    }
+
+}
+
+
+tampilkanLangkah();
+
+</script>
+
+</body>
+</html>
